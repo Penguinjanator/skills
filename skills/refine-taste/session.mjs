@@ -6,13 +6,19 @@
 import { createServer } from 'node:http'
 import { spawn } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, renameSync, existsSync, statSync } from 'node:fs'
-import { join, resolve, extname, dirname, sep } from 'node:path'
+import { join, resolve, extname, dirname, sep, isAbsolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const [cmd, dirArg = 'taste', portArg = '4848'] = process.argv.slice(2)
-const arg = resolve(dirArg)
-const isCanvas = existsSync(join(arg, 'index.html'))
+// a relative path is also looked for above the working folder, so taste/ is found from inside it
+let arg = resolve(dirArg)
+for (let d = dirname(process.cwd()); !existsSync(arg) && !isAbsolute(dirArg) && d !== dirname(d); d = dirname(d)) arg = join(d, dirArg)
+if (cmd && !existsSync(arg)) {
+  console.log(`No ${dirArg} in ${process.cwd()} or above it: run from the project that holds taste/.`)
+  process.exit(1)
+}
+const isCanvas = existsSync(join(arg, 'index.html')) || existsSync(join(arg, 'canvas.js'))
 const root = isCanvas ? dirname(arg) : arg // the taste dir
 
 // published versions = the `versions` list in the viewer; a vN file alone is not published yet
