@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Art direction session for taste canvases. No dependencies.
-//   node session.mjs serve <taste-dir> [port]   serve canvases with Send + follow-latest (default 4848)
+//   node session.mjs serve <taste-dir>   print the URL of this taste dir's server, starting one if needed
 //   node session.mjs wait <taste-dir>[/<slug>]   block until feedback is sent, print it, exit
 //   node session.mjs reply <taste-dir>/<slug> <text>   answer on the page (a question, not a version)
 import { createServer } from 'node:http'
+import { spawn } from 'node:child_process'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, renameSync, existsSync, statSync } from 'node:fs'
 import { join, resolve, extname, dirname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +13,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const [cmd, dirArg = 'taste', portArg = '4848'] = process.argv.slice(2)
 const arg = resolve(dirArg)
 const isCanvas = existsSync(join(arg, 'index.html'))
-const root = cmd !== 'serve' && isCanvas ? dirname(arg) : arg // the taste dir
+const root = isCanvas ? dirname(arg) : arg // the taste dir
 
 // published versions = the `versions` list in the viewer; a vN file alone is not published yet
 function state(slug) {
@@ -31,7 +32,25 @@ function state(slug) {
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' }
 const slugOk = (s) => /^[\w.-]+$/.test(s || '') && existsSync(join(root, s))
 
-function serve() {
+// serve: reuse this dir's server, else start one detached on the first free port from 4848 (a
+// server for another dir keeps its port); prints the URL and exits, so it never blocks the agent
+async function serve() {
+  const ours = async (p) => {
+    try { return (await (await fetch(`http://127.0.0.1:${p}/__root`, { signal: AbortSignal.timeout(500) })).json()).root === root } catch { return null }
+  }
+  for (let p = 4848; p < 4868; p++) {
+    let up = await ours(p)
+    if (up === null) {
+      spawn(process.execPath, [fileURLToPath(import.meta.url), 'listen', root, String(p)], { detached: true, stdio: 'ignore' }).unref()
+      for (let i = 0; i < 30 && up === null; i++) await new Promise((r) => setTimeout(r, 100)), (up = await ours(p))
+      if (!up) return console.log(`Could not start the server on port ${p}.`)
+    }
+    if (up) return console.log(`http://localhost:${p}/`)
+  }
+  console.log('No free port from 4848 to 4867.')
+}
+
+function listen() {
   const port = +portArg
   const local = new Set([`localhost:${port}`, `127.0.0.1:${port}`])
   createServer((req, res) => {
@@ -43,6 +62,7 @@ function serve() {
     try { url = new URL(req.url, 'http://x'); decodeURIComponent(url.pathname) } catch { return json(400, {}) }
     const slug = url.searchParams.get('slug')
     if (url.pathname === '/__session.js') { res.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }); return res.end(readFileSync(join(here, 'session.js'))) }
+    if (url.pathname === '/__root') return json(200, { root })
     if (url.pathname === '/__state') return slugOk(slug) ? json(200, state(slug)) : json(404, {})
     if (url.pathname === '/__feedback' && req.method === 'POST') {
       const origin = req.headers.origin
@@ -75,7 +95,7 @@ function serve() {
     if (type === 'text/html') data = String(data).replace(/<\/head>/i, '<script src="/__session.js" defer></script></head>')
     res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' })
     res.end(data)
-  }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}/`))
+  }).listen(port, '127.0.0.1')
 }
 
 // wait: oldest unseen feedback under <dir> (a canvas, or every canvas in a taste dir)
@@ -106,6 +126,7 @@ function reply() {
 }
 
 if (cmd === 'serve') serve()
+else if (cmd === 'listen') listen()
 else if (cmd === 'wait') wait()
 else if (cmd === 'reply') reply()
-else console.log('node session.mjs serve <taste-dir> [port] | wait <taste-dir>[/<slug>] | reply <taste-dir>/<slug> <text>')
+else console.log('node session.mjs serve <taste-dir> | wait <taste-dir>[/<slug>] | reply <taste-dir>/<slug> <text>')

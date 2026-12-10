@@ -23,13 +23,15 @@ The session server answers only this machine's own pages, on 127.0.0.1.
 
 ## Session
 
-Live by default: start `S serve taste` in the background if it isn't running, open
-`http://localhost:4848/<slug>/`, then run `S wait taste/<slug>` in the background (one at a time). The user
-comments on the canvas and presses Send; `wait` exits with their feedback (the version file and
-the comments, or a typed note). Make the next version, then run `S wait` again. The page
-follows by itself. Feedback typed in chat is handled the same way. Without background commands,
-start the server detached (`… &`) and run `wait` in the foreground: it only blocks until Send. If
-commands are cut off before the user sends, work from feedback typed in chat.
+No canvas named: with one in `taste/`, use it; with more, ask which.
+
+Live by default: `S serve taste` prints this folder's server URL, starting it if needed (it never
+blocks); open `<url><slug>/` in the browser, never the file, which has no comments or Send. Then
+run `S wait taste/<slug>` in the background (one at a time). The user comments on the canvas and
+presses Send; `wait` exits with their feedback (the version file and the comments, or a typed
+note). Make the next version, then run `S wait` again. The page follows by itself. Feedback typed
+in chat is handled the same way. Without background commands, run `wait` in the foreground: it
+only blocks until Send. If commands are cut off before the user sends, work from chat.
 
 While live, the user is on the page, not in the terminal: rather than ask, make your best call as
 a version. If you must ask, `S reply taste/<slug> "<question>"` shows it on the page, then
@@ -51,6 +53,8 @@ changes add no decision lines. No source beside the canvas: ask for it rather th
 
 ## Versions
 
+- **Every run:** copy `canvas.js` and `annotate.js` from extract-taste's `canvas/` over the
+  folder's: they are the runtime, never edited, and an older canvas gains comments and ‹ ›.
 - **First time:** rename `index.html` to `v1.html` untouched; copy [versions.html](versions.html)
   to `index.html` and set its `<title>`.
 - **Every time:** copy the latest `vN.html` (or the one named) to `v(N+1).html` and change only
@@ -82,7 +86,7 @@ the same is not done.
 
 ## Report
 
-Not live: open `taste/<slug>/index.html` (`open`, `xdg-open` on Linux, `start` on Windows). A few
-lines: `?v=N` and what changed. End on the next step:
-in auto mode, what still differs from the source, if anything, and that commenting on the canvas
-steers the next version; otherwise, that comments, or "refine the taste in taste/<slug>", refine it further.
+Open `<url><slug>/` if it isn't open (`open`, `xdg-open` on Linux, `start` on Windows). A few
+lines: `?v=N` and what changed. End on the next step: in auto mode, what still differs from the
+source, if anything, and that commenting on the canvas steers the next version; otherwise, that
+comments, or "refine the taste in taste/<slug>", refine it further.
