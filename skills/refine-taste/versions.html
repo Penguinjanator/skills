@@ -29,6 +29,8 @@
   const solo = q.get('solo') // index.html?v=2&solo=palette shows one piece of v2
   const src = (n) => versions[n - 1].file + (solo ? '?solo=' + encodeURIComponent(solo) : '') + '#' + new URLSearchParams({ v: n, last, note: versions[n - 1].note })
   let pending = null
+  // Safari may not match e.source to the frame's window, so the page's own address counts too
+  const from = (e, frame) => e.source === frame.contentWindow || e.data.at === frame.src
   const show = (n) => {
     pending?.remove()
     const next = document.createElement('iframe')
@@ -46,7 +48,7 @@
       view.focus()
     }
     addEventListener('message', function ready(e) {
-      if (e.source !== next.contentWindow || e.data?.taste !== 'ready') return
+      if (e.data?.taste !== 'ready' || !from(e, next)) return
       removeEventListener('message', ready)
       swap()
     })
@@ -56,7 +58,7 @@
   view.src = src(asked >= 1 && asked <= last ? asked : last) // default: the latest
   view.addEventListener('load', () => view.focus(), { once: true })
   addEventListener('message', (e) => {
-    const n = e.source === view.contentWindow && e.data?.taste === 'go' && e.data.v
+    const n = e.data?.taste === 'go' && from(e, view) && e.data.v
     if (!(n >= 1 && n <= last)) return
     q.set('v', n)
     history.replaceState(null, '', '?' + q)

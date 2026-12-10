@@ -38,7 +38,7 @@ function state(slug) {
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' }
 // the queue holds the user's comments: kept out of git in any repo
 const queue = (dir) => (mkdirSync(dir, { recursive: true }), writeFileSync(join(dir, '.gitignore'), '*\n'), dir)
-const slugOk = (s) => /^[\w.-]+$/.test(s || '') && existsSync(join(root, s))
+const slugOk = (s) => /^[^/\\]+$/.test(s || '') && s !== '..' && existsSync(join(root, s, 'index.html')) // any folder name, never a path
 
 // serve: reuse this dir's server, else start one detached on the first free port from 4848 (a
 // server for another dir keeps its port); prints the URL and exits, so it never blocks the agent
@@ -91,7 +91,7 @@ function listen() {
     if (url.pathname === '/') {
       const slugs = readdirSync(root).filter((s) => existsSync(join(root, s, 'index.html')))
       res.writeHead(200, { 'content-type': 'text/html' })
-      return res.end(`<!doctype html><meta charset="utf-8"><title>Taste</title><body style="font:14px/1.8 system-ui;margin:40px">${slugs.map((s) => `<a href="/${s}/">${s}</a>`).join('<br>')}`)
+      return res.end(`<!doctype html><meta charset="utf-8"><title>Taste</title><body style="font:14px/1.8 system-ui;margin:40px">${slugs.map((s) => `<a href="/${encodeURIComponent(s)}/">${s.replace(/[<&]/g, '')}</a>`).join('<br>')}`)
     }
     let file = resolve(root, '.' + decodeURIComponent(url.pathname))
     if (file !== root && !file.startsWith(root + sep)) return json(403, {})
@@ -113,8 +113,11 @@ async function wait() {
       if (!existsSync(d)) continue
       const next = readdirSync(d).filter((f) => /^\d+\.json$/.test(f)).sort()[0]
       if (!next) continue
-      const f = JSON.parse(readFileSync(join(d, next), 'utf8'))
-      renameSync(join(d, next), join(d, next.replace('.json', '.seen.json')))
+      // claimed by renaming it: with two waits running, exactly one gets each feedback
+      const seen = join(d, next.replace('.json', '.seen.json'))
+      try { renameSync(join(d, next), seen) } catch { continue }
+      let f
+      try { f = JSON.parse(readFileSync(seen, 'utf8')) } catch { continue }
       const s = state(f.slug)
       console.log(`Feedback on ${join(root, f.slug, f.file)} (latest: ${s.latest}, ${s.count} versions)\n\n${f.text}`)
       return

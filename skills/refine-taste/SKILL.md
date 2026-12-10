@@ -52,7 +52,8 @@ a version. If you must ask, `S reply taste/<slug> "<question>"` shows it on the 
 
 With no request ("refine-taste", "make it better"), you are the art director and the source is the
 brief. Shoot the latest version's pieces alone (the Check step) and put every piece, not only the
-signature, beside the same part of `source.*` (or the source URL in the header). List what
+signature, beside the same part of `source.*` (or the source URL in the header; a video, its
+frames at the moments the piece shows). List what
 differs, worst first, in [extract-taste](../extract-taste/SKILL.md)'s order: largest type's size and weight, line height
 and tracking, ink levels, hairlines and radii, spacing, states and timing; then pieces that miss
 something the source is known for, detail and light included. Fix the top of the list as one

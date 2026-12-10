@@ -1,7 +1,7 @@
 // Injected by session.mjs into every served page. Canvas pages get Send next to Comment and a note
 // box for the agent's questions and typed notes; the tab jumps to a new version once it is published.
 ;(() => {
-  const parts = location.pathname.split('/').filter(Boolean)
+  const parts = location.pathname.split('/').filter(Boolean).map(decodeURIComponent)
   const slug = parts[0]
   const file = parts[1] || 'index.html'
   if (!slug) return
@@ -63,7 +63,7 @@
       show(s)
       if (window.top === window && s.count > start) {
         const shell = document.getElementById('view') || file === 'index.html'
-        location.href = '/' + slug + '/' + (shell ? '' : s.latest)
+        location.href = '/' + encodeURIComponent(slug) + '/' + (shell ? '' : s.latest)
       }
     } catch {}
   }

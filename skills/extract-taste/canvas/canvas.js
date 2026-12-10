@@ -116,7 +116,7 @@ neueface-annotate::part(list){left:auto;right:12px;bottom:52px;translate:none}
     frame.append(host)
     document.body.append(frame)
     mount(host, tpl)
-    if (window.parent !== window) parent.postMessage({ taste: 'ready' }, '*')
+    if (window.parent !== window) parent.postMessage({ taste: 'ready', at: location.href }, '*')
   }
 
   function start(templates) {
@@ -297,7 +297,7 @@ neueface-annotate::part(list){left:auto;right:12px;bottom:52px;translate:none}
     if (window.parent !== window && +ver.get('v') >= 1) {
       const v = +ver.get('v')
       const last = +ver.get('last') || v
-      const go = (n) => () => (flush(), parent.postMessage({ taste: 'go', v: n }, '*'))
+      const go = (n) => () => (flush(), parent.postMessage({ taste: 'go', v: n, at: location.href }, '*'))
       const prev = glyph(btn('', 'Previous version', go(v - 1)), 'M7.5 2.5 4 6l3.5 3.5')
       const at = btn('v' + v, `v${v} of ${last}${ver.get('note') ? ': ' + ver.get('note') : ''}`, () => {})
       const next = glyph(btn('', 'Next version', go(v + 1)), 'm4.5 2.5 3.5 3.5-3.5 3.5')
@@ -704,7 +704,7 @@ neueface-annotate::part(list){left:auto;right:12px;bottom:52px;translate:none}
           if (!savedCam) fit()
           write()
           world.style.visibility = ''
-          if (window.parent !== window) parent.postMessage({ taste: 'ready' }, '*')
+          if (window.parent !== window) parent.postMessage({ taste: 'ready', at: location.href }, '*')
         })
       )
     )
