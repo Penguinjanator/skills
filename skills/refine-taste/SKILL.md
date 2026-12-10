@@ -30,11 +30,13 @@ The session server answers only this machine's own pages, on 127.0.0.1.
 3. **Page:** `S serve taste` prints this folder's server URL, starting it if needed (it never
    blocks). Open `<url><slug>/` (`open`, `xdg-open` on Linux, `start` on Windows), never the
    file: only the server's page has Send.
+4. **Listen:** before every reply, `S wait taste/<slug>` runs in the background; a turn never ends
+   without it, or what the user sends from the page reaches no one. It hands over feedback
+   already waiting first.
 
 ## Session
 
-Live by default: run `S wait taste/<slug>` in the background (one at a time). The user comments
-on the canvas and presses Send; `wait` exits with their feedback (the version file and the
+Live by default, one `S wait` at a time. The user comments on the canvas and presses Send; `wait` exits with their feedback (the version file and the
 comments, or a typed note). Make the next version from the version the feedback names, even an
 older one; then run `S wait` again. The page follows by itself, and Send waits until it does: no
 version for a feedback (nothing to change, an error), say why with `S reply`, which frees Send.
@@ -59,7 +61,8 @@ while a clear difference remains, up to 3 versions a run. A run makes at least o
 apart from the words, every piece and its source are interchangeable.
 
 `decisions.md` still binds: where the user chose against the source, the choice wins. Auto
-changes add no decision lines. No source beside the canvas: ask for it rather than guess.
+changes add no decision lines. Make the versions without asking first. No source beside the
+canvas or URL in its header: ask for it rather than guess.
 
 ## Versions
 
