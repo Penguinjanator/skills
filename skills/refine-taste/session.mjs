@@ -30,6 +30,8 @@ function state(slug) {
 }
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' }
+// the queue holds the user's comments: kept out of git in any repo
+const queue = (dir) => (mkdirSync(dir, { recursive: true }), writeFileSync(join(dir, '.gitignore'), '*\n'), dir)
 const slugOk = (s) => /^[\w.-]+$/.test(s || '') && existsSync(join(root, s))
 
 // serve: reuse this dir's server, else start one detached on the first free port from 4848 (a
@@ -74,8 +76,7 @@ function listen() {
         let f
         try { f = JSON.parse(body) } catch { return json(400, {}) }
         if (!String(f.text || '').trim()) return json(400, {})
-        const dir = join(root, slug, 'feedback')
-        mkdirSync(dir, { recursive: true })
+        const dir = queue(join(root, slug, 'feedback'))
         writeFileSync(join(dir, `${Date.now()}.json`), JSON.stringify({ slug, file: String(f.file), at: state(slug).count, text: String(f.text) }, null, 2))
         json(200, state(slug))
       })
@@ -120,8 +121,7 @@ function reply() {
   const text = process.argv.slice(4).join(' ').trim()
   if (!isCanvas || !text) return console.log('node session.mjs reply <taste-dir>/<slug> <text>')
   const slug = arg.split(sep).at(-1)
-  mkdirSync(join(arg, 'feedback'), { recursive: true })
-  writeFileSync(join(arg, 'feedback', `${Date.now()}.reply.json`), JSON.stringify({ slug, reply: true, at: state(slug).count, text }, null, 2))
+  writeFileSync(join(queue(join(arg, 'feedback')), `${Date.now()}.reply.json`), JSON.stringify({ slug, reply: true, at: state(slug).count, text }, null, 2))
   console.log('Shown on the page. Run wait again for the answer.')
 }
 

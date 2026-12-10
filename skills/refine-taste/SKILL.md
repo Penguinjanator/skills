@@ -35,9 +35,12 @@ The session server answers only this machine's own pages, on 127.0.0.1.
 
 Live by default: run `S wait taste/<slug>` in the background (one at a time). The user comments
 on the canvas and presses Send; `wait` exits with their feedback (the version file and the
-comments, or a typed note). Make the next version, then run `S wait` again. The page follows by itself. Feedback typed
-in chat is handled the same way. Without background commands, run `wait` in the foreground: it
-only blocks until Send. If commands are cut off before the user sends, work from chat.
+comments, or a typed note). Make the next version from the version the feedback names, even an
+older one; then run `S wait` again. The page follows by itself, and Send waits until it does: no
+version for a feedback (nothing to change, an error), say why with `S reply`, which frees Send.
+Feedback typed in chat is handled the same way. Without background commands, run `wait` in the
+foreground: it only blocks until Send. If commands are cut off before the user sends, work from
+chat.
 
 While live, the user is on the page, not in the terminal: rather than ask, make your best call as
 a version. If you must ask, `S reply taste/<slug> "<question>"` shows it on the page, then

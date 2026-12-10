@@ -32,12 +32,15 @@
     box.hidden = true
     area().value = ''
     box.querySelector('.tc-note-send').disabled = true
+    // sent comments are delivered: resolved, so the count and pins start over for the next round
+    if (r.ok) for (const t of open()) window.annotate.store.setStatus(t.id, 'resolved')
     show(r.ok ? await r.json() : { working: false })
   }
+  const open = () => window.annotate?.getComments().filter((t) => t.status === 'open') || []
   // comments on elements and/or a typed note, in one message
   const submit = () => {
     const note = area().value.trim()
-    const comments = window.annotate?.getComments().length ? window.annotate.format() : ''
+    const comments = open().length ? window.annotate.format() : ''
     if (!note && !comments) return openBox()
     post([note && 'Note: ' + note, comments].filter(Boolean).join('\n\n'))
   }
@@ -100,7 +103,7 @@
         if (!ours(e)) return
         e.stopImmediatePropagation()
         if (type === 'click' && e.target.closest('.tc-note-send') && area().value.trim()) return submit()
-        if (type === 'click' && e.target.closest('.tc-send') && !send.disabled) box.hidden || area().value.trim() ? submit() : (box.hidden = true)
+        if (type === 'click' && e.target.closest('.tc-send') && !send.disabled) box.hidden || area().value.trim() || open().length ? submit() : (box.hidden = true)
       }, true)
     // canvas.js builds the toolbar on DOMContentLoaded and its listener comes first (this script is
     // deferred), so Send is there in the same frame: never added after the page shows
