@@ -1,6 +1,6 @@
 ---
 name: refine-taste
-description: 'An art direction session on a taste canvas in taste/: the user comments on the canvas and sends, the agent makes the next version, the page follows. With no request, the agent compares the canvas with its source and makes it closer on its own. Every change is a new version (?v=1, ?v=2 …) and every kept decision binds the next ones. Use when asked to refine, tweak, remix, combine, art-direct or make your own a taste canvas, typed, live or automatic.'
+description: 'Bring a taste canvas closer to its source, one version at a time: each run compares every piece with the original, fixes what differs most, and saves it as v2, v3 … Comments on the canvas steer the next version. Use when asked to refine, improve, iterate on or remix a taste canvas in taste/.'
 ---
 
 # Refine taste
@@ -50,7 +50,7 @@ a version. If you must ask, `S reply taste/<slug> "<question>"` shows it on the 
 
 ## Auto
 
-With no request ("refine-taste", "make it better"), you are the art director and the source is the
+With no request ("refine-taste", "make it better"), you decide what to fix, and the source is the
 brief. Shoot the latest version's pieces alone (the Check step) and put every piece, not only the
 signature, beside the same part of `source.*` (or the source URL in the header; a video, its frames
 at the moments the piece shows). List what differs, worst first, in
