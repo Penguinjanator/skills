@@ -36,13 +36,13 @@ The session server answers only this machine's own pages, on 127.0.0.1.
 
 ## Session
 
-Live by default, one `S wait` at a time. The user comments on the canvas and presses Send; `wait` exits with their feedback (the version file and the
-comments, or a typed note). Make the next version from the version the feedback names, even an
-older one; then run `S wait` again. The page follows by itself, and Send waits until it does: no
-version for a feedback (nothing to change, an error), say why with `S reply`, which frees Send.
-Feedback typed in chat is handled the same way. Without background commands, run `wait` in the
-foreground: it only blocks until Send. If commands are cut off before the user sends, work from
-chat.
+Live by default, one `S wait` at a time. The user comments on the canvas and presses Send; `wait`
+exits with their feedback (the version file and the comments, or a typed note). Make the next
+version from the version the feedback names, even an older one; then run `S wait` again. The page
+follows by itself, and Send waits until it does: no version for a feedback (nothing to change, an
+error), say why with `S reply`, which frees Send. Feedback typed in chat is handled the same way.
+Without background commands, run `wait` in the foreground: it only blocks until Send. If commands
+are cut off before the user sends, work from chat.
 
 While live, the user is on the page, not in the terminal: rather than ask, make your best call as
 a version. If you must ask, `S reply taste/<slug> "<question>"` shows it on the page, then
@@ -52,10 +52,10 @@ a version. If you must ask, `S reply taste/<slug> "<question>"` shows it on the 
 
 With no request ("refine-taste", "make it better"), you are the art director and the source is the
 brief. Shoot the latest version's pieces alone (the Check step) and put every piece, not only the
-signature, beside the same part of `source.*` (or the source URL in the header; a video, its
-frames at the moments the piece shows). List what
-differs, worst first, in [extract-taste](../extract-taste/SKILL.md)'s order: largest type's size and weight, line height
-and tracking, ink levels, hairlines and radii, spacing, states and timing; then pieces that miss
+signature, beside the same part of `source.*` (or the source URL in the header; a video, its frames
+at the moments the piece shows). List what differs, worst first, in
+[extract-taste](../extract-taste/SKILL.md)'s order: largest type's size and weight, line height and
+tracking, ink levels, hairlines and radii, spacing, states and timing; then pieces that miss
 something the source is known for, detail and light included. Fix the top of the list as one
 version (`Change: auto: …`); differences that tie: the most visible first. Check, and go again
 while a clear difference remains, up to 3 versions a run. A run makes at least one version unless,
@@ -98,6 +98,7 @@ the same is not done.
 
 ## Report
 
-The page shows the new version by itself. A few lines: `?v=N` and what changed. End on the next step: in auto mode, what still differs from the
-source, if anything, and that commenting on the canvas steers the next version; otherwise, that
-comments, or "refine the taste in taste/<slug>", refine it further.
+The page shows the new version by itself. A few lines: `?v=N` and what changed. End on the next
+step: in auto mode, what still differs from the source, if anything, and that commenting on the
+canvas steers the next version; otherwise, that comments, or "refine the taste in taste/<slug>",
+refine it further.

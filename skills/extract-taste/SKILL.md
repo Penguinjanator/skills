@@ -181,8 +181,8 @@ check it against the rules instead, one by one.
 
 `open taste/<slug>/index.html` (`xdg-open` on Linux, `start` on Windows). Reply in under 12 lines:
 the path, the Feels line, the palette in a line, the fonts, the other pieces, font swaps, what was
-read by eye or could not be captured, and the next step: "refine the taste in taste/<slug>" brings it
-closer to the source on its own; comment on the canvas to steer it.
+read by eye or could not be captured, and the next step: "refine the taste in taste/<slug>" brings
+it closer to the source on its own; comment on the canvas to steer it.
 
 If the repo has a `CLAUDE.md` or `AGENTS.md` without a line about `taste/`, offer (don't write
 unasked) to add: `Before UI work, read the canvas in taste/<slug>: its :root values, header rules
@@ -207,11 +207,12 @@ words or pictures. To make a canvas your own first, use [refine-taste](../refine
 
 ## The canvas
 
-`canvas.js` follows the create-canvas conventions:
-names above pieces (click to copy), move handles (drag or arrows), pan by dragging empty space,
-Space-drag, middle-drag or two-finger scroll; zoom with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits,
-`0` resets. The view is shared by a canvas's versions, moved pieces are saved per version (a new one starts from the last arranged); pieces, names and sizes always come from the file.
-`?solo=<id>` shows one piece alone. No theme switch: each piece carries the source's theme.
+`canvas.js` follows the create-canvas conventions: names above pieces (click to copy), move handles
+(drag or arrows), pan by dragging empty space, Space-drag, middle-drag or two-finger scroll; zoom
+with ⌘/Ctrl-scroll, pinch, `+` `−`; `1` fits, `0` resets. The view is shared by a canvas's
+versions, moved pieces are saved per version (a new one starts from the last arranged); pieces,
+names and sizes always come from the file. `?solo=<id>` shows one piece alone. No theme switch:
+each piece carries the source's theme.
 
 The canvas is light grey; for a dark source set, in `<head>`:
 `--canvas: #141414; --canvas-ink: #8a8a8a; --canvas-ink-strong: #ededed; --canvas-panel: rgba(28,28,28,.92); --canvas-line: rgba(255,255,255,.1)`.
