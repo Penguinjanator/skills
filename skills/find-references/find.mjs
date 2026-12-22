@@ -20,6 +20,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+// Clipboard commands return PNG or, on macOS, TIFF. Check the signature before publishing.
+function isClipboardImage(file) {
+  if (!existsSync(file)) return false
+  const data = readFileSync(file)
+  return (data.length >= 33 && data.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) && data.toString('ascii', 12, 16) === 'IHDR') ||
+    (data.length >= 8 && ['49492a00', '4d4d002a'].includes(data.subarray(0, 4).toString('hex')))
+}
 // Run fn over items, n at a time, keeping order
 async function pool(items, n, fn) {
   const out = new Array(items.length)
@@ -373,19 +380,47 @@ const commands = {
     if (!file) throw new Error('paste <file.png>')
     const out = resolve(file)
     mkdirSync(dirname(out), { recursive: true })
-    const run = (cmd, args) => spawnSync(cmd, args, { maxBuffer: 64 << 20 })
-    if (process.platform === 'darwin') {
-      const as = (cls) => run('osascript', ['-e', `set f to open for access (POSIX file "${out}") with write permission`, '-e', 'set eof f to 0', '-e', `write (the clipboard as «class ${cls}») to f`, '-e', 'close access f'])
-      if (as('PNGf').status !== 0 && as('TIFF').status !== 0) rmSync(out, { force: true })
-    } else if (process.platform === 'win32') {
-      run('powershell', ['-NoProfile', '-Command', `Add-Type -A System.Windows.Forms; $i = [Windows.Forms.Clipboard]::GetImage(); if ($i) { $i.Save('${out}') }`])
-    } else {
-      for (const [cmd, args] of [['wl-paste', ['-t', 'image/png']], ['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-o']]]) {
-        const r = run(cmd, args)
-        if (r.status === 0 && r.stdout?.length) { writeFileSync(out, r.stdout); break }
+    const tempDir = mkdtempSync(join(dirname(out), '.clipboard-'))
+    const captured = join(tempDir, 'image.png')
+    const run = (cmd, args, options = {}) => spawnSync(cmd, args, { maxBuffer: 64 << 20, ...options })
+    try {
+      let saved = false
+      if (process.platform === 'darwin') {
+        const as = (cls) => run('osascript', ['-e', `on run argv
+  set imageData to (the clipboard as «class ${cls}»)
+  set f to open for access (POSIX file (item 1 of argv)) with write permission
+  try
+    set eof f to 0
+    write imageData to f
+  on error messageText number errorNumber
+    close access f
+    error messageText number errorNumber
+  end try
+  close access f
+end run`, captured])
+        for (const cls of ['PNGf', 'TIFF']) {
+          rmSync(captured, { force: true })
+          if (as(cls).status === 0 && isClipboardImage(captured)) { saved = true; break }
+        }
+      } else if (process.platform === 'win32') {
+        const result = run('powershell', ['-NoProfile', '-NonInteractive', '-STA', '-Command',
+          "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Windows.Forms; $i = [Windows.Forms.Clipboard]::GetImage(); if (!$i) { exit 1 }; try { $i.Save($env:FIND_REFERENCES_CLIPBOARD_PATH, [System.Drawing.Imaging.ImageFormat]::Png) } finally { $i.Dispose() }"],
+          { env: { ...process.env, FIND_REFERENCES_CLIPBOARD_PATH: captured } })
+        saved = result.status === 0 && isClipboardImage(captured)
+      } else {
+        for (const [cmd, args] of [['wl-paste', ['-t', 'image/png']], ['xclip', ['-selection', 'clipboard', '-t', 'image/png', '-o']]]) {
+          const r = run(cmd, args)
+          if (r.status === 0 && r.stdout?.length) {
+            writeFileSync(captured, r.stdout)
+            if (isClipboardImage(captured)) { saved = true; break }
+          }
+        }
       }
+      if (!saved) throw new Error('no image on the clipboard: try `recent`')
+      renameSync(captured, out)
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true })
     }
-    if (!existsSync(out) || statSync(out).size < 100) throw new Error('no image on the clipboard: try `recent`')
     console.log(`saved ${out}: look at it and check it is the reference`)
   },
 
